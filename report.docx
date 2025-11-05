@@ -1,0 +1,78 @@
+# Technical Report – WhatsApp Chat Sync
+
+**Course:** Distributed Systems  
+**Project Title:** Real-Time WhatsApp Chat Synchronization  
+**Team Members:**  
+- Devarshi Patel  
+- Darsh Gondaliya  
+
+---
+
+## 1. Objective
+The purpose of this project is to implement a real-time multi-client chat application using Python socket programming. The system demonstrates key distributed computing principles including client-server communication, concurrency with threading, and time synchronization based on Cristian’s Algorithm. Additional features such as private messaging, file transfer, and a Tkinter graphical user interface are included to simulate a realistic chat environment.
+
+---
+
+## 2. Server–Client Communication
+The server is built using TCP sockets and acts as the central communication hub.  
+Each client connection is handled through a dedicated thread created by the `threading` module, allowing simultaneous two-way communication without blocking other users.
+
+The server maintains a dictionary of active users (`clients = {socket: username}`) and performs the following tasks:
+- Broadcasts public messages to all connected clients except the sender.  
+- Routes private messages (tagged as `[PRIVATE]`) exclusively between the sender and the intended recipient.  
+- Responds to time synchronization requests (`TIME_REQUEST`) by returning the current server clock.  
+- Relays file data between clients by segmenting transmissions between `[FILE_START]` and `[FILE_END]`.
+
+---
+
+## 3. Threading Implementation
+Threading ensures concurrency across both server and client sides:
+- **Server:** Each client is served by an independent thread running `handle(client)`, enabling multiple active users without interference.
+- **Client:** Two background threads manage continuous operations:
+  - One receives incoming messages and updates the GUI.
+  - Another synchronizes the local clock with the server every five seconds.
+This architecture guarantees non-blocking input, smooth GUI responsiveness, and real-time updates for all users.
+
+---
+
+## 4. Clock Synchronization
+To maintain consistent timestamps, each client periodically requests the server’s current time using Cristian’s Algorithm.  
+The client simulates minor clock drift (±2%) and then adjusts its local time halfway toward the server time after each synchronization cycle:
+```
+new_local_time = local_time + (server_time - local_time) / 2
+```
+This keeps all clients’ displayed message timestamps closely synchronized while preserving natural drift behavior.
+
+---
+
+## 5. Graphical User Interface
+The client application uses **Tkinter** for a simple, responsive chat window that includes:
+- A scrollable chat display (`ScrolledText`)  
+- Message input box and Send button  
+- Send File button for file transmission  
+- Labels showing both **Local Time** and **Server Time**
+
+Messages are color-coded for clarity:
+- Your messages: light blue (#34B7F1)  
+- Others’ messages: dark blue (#075E54)  
+- Private messages: pink (#FF69B4)  
+- System messages: gray  
+
+---
+
+## 6. Results and Conclusion
+The project successfully demonstrates a stable, concurrent, and synchronized chat platform. Multiple users can exchange public messages, private messages, and files in real time while maintaining clock alignment across all clients.  
+The final implementation meets all requirements for correctness, GUI functionality, concurrency, and code quality, with additional features for private communication and file transfer.
+
+---
+
+## 7. Files Included
+| File | Description |
+|------|--------------|
+| server.py | Handles connections, broadcasting, private messaging, and clock synchronization. |
+| client.py | GUI chat application with time synchronization and file sharing. |
+| report.docx | One-page documentation describing the implementation. |
+
+---
+
+
